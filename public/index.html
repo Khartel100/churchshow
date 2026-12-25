@@ -6,6 +6,7 @@ main{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:2
 input,textarea,select,button{font:inherit;padding:8px;box-sizing:border-box}
 input,textarea{width:100%;margin-bottom:8px}
 #slides button{display:block;width:100%;text-align:left;white-space:pre-line;margin:6px 0}
+#suggest button{margin:0 4px 4px 0}
 button.on{background:#1f6f4a;color:#fff}
 #clear{position:sticky;top:8px;width:100%;background:#8a2432;color:#fff}
 </style>
@@ -14,7 +15,8 @@ button.on{background:#1f6f4a;color:#fff}
 <p>OBS browser source URL (click to select)<input id="obs" readonly></p>
 <main><section>
 <h2>Bible</h2>
-<input id="passage" placeholder="John 3:16-18, then press Enter">
+<input id="passage" placeholder="jn 3 16,18 then Enter" autocomplete="off">
+<div id="suggest"></div>
 <select id="version"><option value="kjv">King James</option><option value="web">World English</option></select>
 <h2>Songs</h2>
 <input id="search" placeholder="Search title or words">
@@ -58,7 +60,7 @@ save.onclick=()=>{const t=title.value.trim();if(!t)return;
  songs=songs.filter(s=>s.title!==t&&s.title!==editing);
  songs.push({title:t,words:words.value});editing=title.value=t;post('/songs',songs);list()};
 del.onclick=()=>{const t=editing;if(t&&confirm('Delete "'+t+'"?')){songs=songs.filter(s=>s.title!==t);reset();post('/songs',songs);list()}};
-passage.onkeydown=async e=>{if(e.key!=='Enter')return;passage.blur();
+const loadPassage=async e=>{if(e.key!=='Enter')return;passage.blur();
  try{const r=await fetch('https://bible-api.com/'+encodeURIComponent(passage.value)+'?translation='+version.value);
   if(!r.ok)throw 0;const d=await r.json(),v=version.value.toUpperCase();
   show(d.reference,d.verses.map(x=>({bible:true,text:x.text.replace(/\s+/g,' ').trim(),ref:`${x.book_name} ${x.chapter}:${x.verse} (${v})`})))}
@@ -75,3 +77,5 @@ if(saved){songs=saved;list()}else fetch('songs.json').then(r=>r.json()).then(d=>
 backup.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(songs,null,2)]));a.download='songs.json';a.click()};
 restore.onchange=async()=>{try{const d=JSON.parse(await restore.files[0].text());if(!Array.isArray(d)||!d.every(s=>s&&typeof s.title==='string'&&typeof s.words==='string'))throw 0;songs=d;reset();post('/songs',songs);list()}catch{alert('That is not a songs file.')}};
 </script>
+<script src="bible.js"></script>
+<script>passage.addEventListener('keydown',loadPassage);</script>
