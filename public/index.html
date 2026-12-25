@@ -1,47 +1,71 @@
 <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lyrics and Bible control</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap">
 <style>
-:root{color-scheme:light dark;--deep:#0b2a6f;--blue:#1f6fc2;--red:#c8102e;--bg:#f3f6fb;--card:#fff;--ink:#101a33;--line:#cbd6ea}
-@media(prefers-color-scheme:dark){:root{--bg:#0a1330;--card:#122046;--ink:#eef3ff;--line:#2c3f70}}
+:root{color-scheme:light dark;--blue:#2563eb;--red:#d61f3a;--bg:#f4f6fb;--card:#fff;--soft:#eef2f9;--ink:#0f172a;--mute:#64748b;--line:#e2e8f0}
+@media(prefers-color-scheme:dark){:root{--bg:#090e1a;--card:#111827;--soft:#1b2436;--ink:#f1f5f9;--mute:#94a3b8;--line:#243047}}
 *{box-sizing:border-box}
-body{font:16px/1.5 system-ui,sans-serif;max-width:1000px;margin:auto;padding:16px;background:var(--bg);color:var(--ink)}
-header{background:var(--deep);color:#fff;border-bottom:5px solid var(--red);border-radius:10px;padding:12px 18px;margin-bottom:12px}
-header h1{font-size:1.25rem;margin:0}
-main{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
-section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 16px 16px}
-h2{font-size:1.1rem;border-bottom:2px solid var(--blue);padding-bottom:4px}
-input,textarea,select,button{font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
-button{cursor:pointer}
-input:not([type=checkbox]):not([type=range]),textarea{width:100%;margin-bottom:8px}
-:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
-#slides button{display:block;width:100%;text-align:left;white-space:pre-line;margin:6px 0}
-#suggest button{margin:0 4px 4px 0}
-#slides button.was{border:3px solid var(--blue)}
-button.on{background:var(--blue);border-color:var(--blue);color:#fff}
-#clear{position:sticky;top:8px;z-index:1;width:100%;background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
-.look{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:8px 0 12px}
-#preview{display:block;width:100%;max-width:640px;aspect-ratio:16/9;border:0;border-radius:8px;background:linear-gradient(135deg,#777,#333);color-scheme:normal}
+body{margin:0;font:15px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 24px;background:#0b1f55;color:#fff;border-bottom:3px solid var(--red)}
+h1{font-size:1.05rem;font-weight:800;margin:0}
+h2{font-size:1rem;font-weight:800;margin:0 0 10px}
+main{display:grid;gap:16px;padding:20px;max-width:1400px;margin:auto;align-items:start}
+@media(min-width:720px){main{grid-template-columns:300px minmax(0,1fr)}aside:last-child{grid-column:1/-1}}
+@media(min-width:1100px){main{grid-template-columns:320px minmax(0,1fr) 360px}aside:last-child{grid-column:auto;position:sticky;top:84px}}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+input,textarea,select,button{font:inherit;color:var(--ink);background:var(--soft);border:1px solid transparent;border-radius:10px;padding:9px 12px}
+button{cursor:pointer;font-weight:600}
+button:hover{border-color:var(--blue)}
+input:not([type=checkbox]):not([type=range]),textarea,select{width:100%;margin-bottom:8px}
+input[type=range],input[type=checkbox]{accent-color:var(--blue)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+label{display:block;margin-bottom:6px}
+small,.hint,summary{color:var(--mute)}
+summary{cursor:pointer;margin:8px 0}
+#list button,#suggest button{margin:0 6px 6px 0}
+#slides button{display:block;width:100%;text-align:left;white-space:pre-line;font-weight:400;font-size:1.02rem;padding:14px 16px;margin:8px 0}
+#slides button.was{border:2px solid var(--blue)}
+button.on,#slides button.on{background:var(--blue);color:#fff;font-weight:600}
+#clear{background:var(--red);color:#fff}
+#preview{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:10px;margin-bottom:12px;background:linear-gradient(135deg,#64748b,#1e293b);color-scheme:normal}
+
+/* polish */
+:root{--shadow:0 1px 2px #0f172a0f,0 8px 24px #0f172a0d}
+header{background:var(--card);color:var(--ink);border-bottom:1px solid var(--line);height:64px}
+h1{display:flex;align-items:center;gap:10px;font-size:1.1rem;letter-spacing:-.01em}
+h1 i{width:28px;height:18px;border-radius:5px;background:linear-gradient(var(--blue) 0 0) bottom/100% 7px no-repeat,var(--soft);border:1px solid var(--line)}
+h2{font-size:1.05rem;letter-spacing:-.01em;margin-bottom:14px}
+section{box-shadow:var(--shadow);padding:20px}
+input,textarea,select{border-color:var(--line);min-height:44px}
+input:focus,textarea:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2563eb33;outline:0}
+button{min-height:40px;background:var(--card);border-color:var(--line);transition:background .15s,border-color .15s}
+button:hover{background:var(--soft)}
+#save{background:var(--blue);border-color:var(--blue);color:#fff}
+#del{color:var(--red)}
+#clear{background:var(--red);border-color:var(--red);color:#fff;padding:8px 18px}
+#clear:hover{background:#b5172f}
+#list button{display:block;width:100%;text-align:left;margin:0 0 6px}
+details{border-top:1px solid var(--line);margin-top:12px;padding-top:4px}
+details button{margin-bottom:8px}
+summary{font-weight:600;padding:4px 0}
+label{color:var(--mute);font-size:.88rem;font-weight:600;margin-bottom:10px}
+label select,label input{margin-top:4px;color:var(--ink)}
+input[type=range],input[type=checkbox]{min-height:0;box-shadow:none}
+::file-selector-button{font:inherit;background:var(--soft);color:var(--ink);border:0;border-radius:8px;padding:6px 10px;margin-right:8px;cursor:pointer}
+small{display:block;font-size:.75rem;line-height:1.4}
+.hint{margin:-8px 0 14px;font-size:.88rem}
+#slides button{border-color:var(--line)}
+#slides button.on{background:var(--blue);border-color:var(--blue)}
+#slides:not(:has(button)){border:2px dashed var(--line);border-radius:12px;padding:56px 16px;text-align:center;color:var(--mute)}
 </style>
-<header><h1>Global Evangelical Church</h1>Bible and song screen</header>
-<button id="clear">Clear screen (Esc)</button>
-<p>Next and previous slide: arrow keys, Page Up/Down or a presentation clicker.</p>
-<p>OBS browser source URL (click to select)<input id="obs" readonly></p>
-<section>
-<h2>Look on stream</h2>
-<div class="look">
-<label>Background <select id="sBar"><option value="11,42,111">Deep blue</option><option value="31,111,194">Light blue</option><option value="255,255,255">White</option><option value="0,0,0">Black</option></select></label>
-<label>Opacity <input type="range" id="sOpacity" min="0" max="100" step="5" value="85"> <output id="sValue"></output></label>
-<label>Text size <select id="sSize"><option value="0.85">Small</option><option value="1" selected>Normal</option><option value="1.2">Large</option></select></label>
-<label><input type="checkbox" id="sLine" checked> Red line</label>
-</div>
-<iframe id="preview" title="Stream preview"></iframe>
-</section>
-<main><section>
-<h2>Bible</h2>
+<header><h1><i></i>Church Screen</h1><button id="clear">Clear screen (Esc)</button></header>
+<main><aside>
+<section><h2>Bible</h2>
 <input id="passage" placeholder="jn 3 16,18 then Enter" autocomplete="off">
 <div id="suggest"></div>
 <select id="version"><option value="kjv">King James</option><option value="web">World English</option><option value="ewe">Ewe</option><option value="twi">Asante Twi</option></select>
 <p><small>Ewe (© 1988, 2006, 2020) and Asante Twi (© 1996, 2020) text from Biblica, Inc. open translations, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, free at open.bible.</small></p>
-<h2>Songs</h2>
+</section>
+<section><h2>Songs</h2>
 <input id="search" placeholder="Search title or words">
 <div id="list"></div>
 <details><summary>Add or edit a song</summary>
@@ -49,8 +73,20 @@ button.on{background:var(--blue);border-color:var(--blue);color:#fff}
 <input id="title" placeholder="Title">
 <textarea id="words" rows="8" placeholder="Leave a blank line between slides"></textarea>
 <button id="save">Save song</button> <button id="del">Delete song</button></details>
-<p><button id="backup">Download songs</button> Load songs: <input type="file" id="restore" accept=".json"></p>
-</section><section><h2 id="head">Slides</h2><div id="slides">Pick a song or a passage.</div></section></main>
+<details><summary>Back up or load songs</summary>
+<button id="backup">Download songs</button>
+<label>Load songs <input type="file" id="restore" accept=".json"></label></details>
+</section></aside>
+<section><h2 id="head">Slides</h2><p class="hint">Move with the arrow keys, Page Up/Down or a clicker.</p><div id="slides">Pick a song or a passage.</div></section>
+<aside>
+<section><h2>On stream</h2>
+<iframe id="preview" title="Stream preview"></iframe>
+<label>Background<select id="sBar"><option value="11,42,111">Deep blue</option><option value="31,111,194">Light blue</option><option value="255,255,255">White</option><option value="0,0,0">Black</option></select></label>
+<label>Opacity <output id="sValue"></output><input type="range" id="sOpacity" min="0" max="100" step="5" value="85" style="width:100%"></label>
+<label>Text size<select id="sSize"><option value="0.85">Small</option><option value="1" selected>Normal</option><option value="1.2">Large</option></select></label>
+<label><input type="checkbox" id="sLine" checked> Red line</label>
+<details><summary>OBS browser source link</summary><input id="obs" readonly></details>
+</section></aside></main>
 <script>
 let songs=[],editing=null;
 let room=new URLSearchParams(location.search).get('room')||localStorage.getItem('room');
