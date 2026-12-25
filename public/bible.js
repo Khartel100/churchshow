@@ -17,18 +17,6 @@ function tidy(text){
  if(last&&!v){if(c==='1'){v=1;end=last}else{v=c;c=1}}
  return book.name+' '+c+(v?':'+v+(end?'-'+end:''):'')}
 
-// Ewe and Twi are read from files under bibles/, one per book.
-async function localPassage(text,code){
- const m=tidy(text).match(/^(.+?) (\d+)(?::(\d+)(?:-(\d+))?)?$/);
- const i=m?BOOKS.findIndex(b=>b.name===m[1]):-1;if(i<0)throw 0;
- const r=await fetch('bibles/'+code+'/'+i+'.json');if(!r.ok)throw 0;
- const chapter=+m[2],all=(await r.json())[chapter-1];if(!all)throw 0;
- const from=+(m[3]||1),to=+(m[4]||m[3]||all.length);
- const verses=all.map((t,n)=>({book_name:m[1],chapter,verse:n+1,text:t}))
-  .filter(x=>x.verse>=from&&x.verse<=to&&x.text.trim());
- if(!verses.length)throw 0;
- return{reference:m[1]+' '+chapter+(m[3]?':'+from+(m[4]?'-'+to:''):''),verses}}
-
 if(typeof document!=='undefined'){
  const box=document.getElementById('passage'),menu=document.getElementById('suggest');
  let items=[],at=0;
