@@ -1,0 +1,83 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lyrics and Bible control</title>
+<style>
+:root{color-scheme:light dark}
+body{font:16px/1.5 system-ui,sans-serif;max-width:900px;margin:auto;padding:16px}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
+input,textarea,select,button{font:inherit;padding:8px;box-sizing:border-box}
+input,textarea{width:100%;margin-bottom:8px}
+#slides button{display:block;width:100%;text-align:left;white-space:pre-line;margin:6px 0}
+#suggest button{margin:0 4px 4px 0}
+button.on{background:#1f6f4a;color:#fff}
+#clear{position:sticky;top:8px;width:100%;background:#8a2432;color:#fff}
+</style>
+<button id="clear">Clear screen (Esc)</button>
+<p>Next and previous slide: arrow keys, Page Up/Down or a presentation clicker.</p>
+<p>OBS browser source URL (click to select)<input id="obs" readonly></p>
+<main><section>
+<h2>Bible</h2>
+<input id="passage" placeholder="jn 3 16,18 then Enter" autocomplete="off">
+<div id="suggest"></div>
+<select id="version"><option value="kjv">King James</option><option value="web">World English</option><option value="ewe">Ewe</option><option value="twi">Asante Twi</option></select>
+<p><small>Ewe (© 1988, 2006, 2020) and Asante Twi (© 1996, 2020) text from Biblica, Inc. open translations, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, free at open.bible.</small></p>
+<h2>Songs</h2>
+<input id="search" placeholder="Search title or words">
+<div id="list"></div>
+<details><summary>Add or edit a song</summary>
+<button id="new">New song</button>
+<input id="title" placeholder="Title">
+<textarea id="words" rows="8" placeholder="Leave a blank line between slides"></textarea>
+<button id="save">Save song</button> <button id="del">Delete song</button></details>
+<p><button id="backup">Download songs</button> Load songs: <input type="file" id="restore" accept=".json"></p>
+</section><section><h2 id="head">Slides</h2><div id="slides">Pick a song or a passage.</div></section></main>
+<script>
+let songs=[],editing=null;
+let room=new URLSearchParams(location.search).get('room')||localStorage.getItem('room');
+if(!room)room=[...crypto.getRandomValues(new Uint8Array(12))].map(n=>n.toString(16).padStart(2,'0')).join('');
+localStorage.setItem('room',room);
+obs.value=new URL('display?room='+room,location.href).href;
+obs.onclick=()=>obs.select();
+let queue=Promise.resolve();
+function post(u,d){
+ if(u==='/songs')return localStorage.setItem('songs',JSON.stringify(d));
+ const body=JSON.stringify({text:d.text||'',ref:d.ref||''});
+ queue=queue.then(()=>fetch('/room?room='+room,{method:'POST',body}))
+  .then(r=>{if(!r.ok)throw 0}).catch(()=>alert('Could not send. Check the internet.'))}
+function mark(b){document.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));b&&b.classList.add('on')}
+function show(name,items){head.textContent=name;slides.textContent='';
+ items.forEach(s=>{const b=document.createElement('button');b.textContent=(s.ref&&s.bible?s.ref+'  ':'')+s.text;
+  b.onclick=()=>{mark(b);b.scrollIntoView({block:'nearest'});post('/live',{text:s.text,ref:s.ref})};slides.append(b)})}
+function list(){const q=search.value.toLowerCase();window.list_.textContent='';
+ songs.filter(s=>(s.title+s.words).toLowerCase().includes(q)).forEach(s=>{
+  const b=document.createElement('button');b.textContent=s.title;
+  b.onclick=()=>{editing=title.value=s.title;words.value=s.words;
+   show(s.title,s.words.split(/\n\s*\n/).filter(x=>x.trim()).map(t=>({text:t.trim(),ref:''})))};
+  window.list_.append(b,' ')})}
+window.list_=document.getElementById('list');
+search.oninput=list;
+function reset(){editing=null;title.value=words.value=''}
+document.getElementById('new').onclick=reset;
+save.onclick=()=>{const t=title.value.trim();if(!t)return;
+ if(t!==editing&&songs.some(s=>s.title===t)&&!confirm('Replace the existing song "'+t+'"?'))return;
+ songs=songs.filter(s=>s.title!==t&&s.title!==editing);
+ songs.push({title:t,words:words.value});editing=title.value=t;post('/songs',songs);list()};
+del.onclick=()=>{const t=editing;if(t&&confirm('Delete "'+t+'"?')){songs=songs.filter(s=>s.title!==t);reset();post('/songs',songs);list()}};
+const loadPassage=async e=>{if(e.key!=='Enter')return;passage.blur();
+ try{const d=['ewe','twi'].includes(version.value)?await localPassage(passage.value,version.value):await onlinePassage(passage.value,version.value),v=version.value.toUpperCase();
+  show(d.reference,d.verses.map(x=>({bible:true,text:x.text.replace(/\s+/g,' ').trim(),ref:`${x.book_name} ${x.chapter}:${x.verse} (${v})`})))}
+ catch{alert('Passage not found, or no internet.')}};
+async function onlinePassage(q,t){const r=await fetch('https://bible-api.com/'+encodeURIComponent(q)+'?translation='+t);
+ if(!r.ok)throw 0;return r.json()}
+onkeydown=e=>{if(e.key==='Escape'){mark();post('/live',{text:''});return}
+ if(e.target.matches('input,textarea,select'))return;
+ const step={ArrowRight:1,ArrowDown:1,PageDown:1,ArrowLeft:-1,ArrowUp:-1,PageUp:-1}[e.key];
+ const all=[...slides.querySelectorAll('button')];if(!step||!all.length)return;
+ e.preventDefault();const i=all.findIndex(b=>b.classList.contains('on'));
+ all[i<0?0:Math.max(0,Math.min(all.length-1,i+step))].click()};
+document.getElementById('clear').onclick=()=>{mark();post('/live',{text:''})};
+let saved=null;try{saved=JSON.parse(localStorage.getItem('songs'))}catch{}
+if(saved){songs=saved;list()}else fetch('songs.json').then(r=>r.json()).then(d=>{songs=d;list()});
+backup.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(songs,null,2)]));a.download='songs.json';a.click()};
+restore.onchange=async()=>{try{const d=JSON.parse(await restore.files[0].text());if(!Array.isArray(d)||!d.every(s=>s&&typeof s.title==='string'&&typeof s.words==='string'))throw 0;songs=d;reset();post('/songs',songs);list()}catch{alert('That is not a songs file.')}};
+</script>
+<script src="bible.js"></script>
+<script>passage.addEventListener('keydown',loadPassage);</script>
