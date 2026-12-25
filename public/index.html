@@ -1,23 +1,45 @@
 <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lyrics and Bible control</title>
 <style>
-:root{color-scheme:light dark}
-body{font:16px/1.5 system-ui,sans-serif;max-width:900px;margin:auto;padding:16px}
-main{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
-input,textarea,select,button{font:inherit;padding:8px;box-sizing:border-box}
-input,textarea{width:100%;margin-bottom:8px}
+:root{color-scheme:light dark;--deep:#0b2a6f;--blue:#1f6fc2;--red:#c8102e;--bg:#f3f6fb;--card:#fff;--ink:#101a33;--line:#cbd6ea}
+@media(prefers-color-scheme:dark){:root{--bg:#0a1330;--card:#122046;--ink:#eef3ff;--line:#2c3f70}}
+*{box-sizing:border-box}
+body{font:16px/1.5 system-ui,sans-serif;max-width:1000px;margin:auto;padding:16px;background:var(--bg);color:var(--ink)}
+header{background:var(--deep);color:#fff;border-bottom:5px solid var(--red);border-radius:10px;padding:12px 18px;margin-bottom:12px}
+header h1{font-size:1.25rem;margin:0}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 16px 16px}
+h2{font-size:1.1rem;border-bottom:2px solid var(--blue);padding-bottom:4px}
+input,textarea,select,button{font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+button{cursor:pointer}
+input:not([type=checkbox]):not([type=range]),textarea{width:100%;margin-bottom:8px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
 #slides button{display:block;width:100%;text-align:left;white-space:pre-line;margin:6px 0}
 #suggest button{margin:0 4px 4px 0}
-button.on{background:#1f6f4a;color:#fff}
-#clear{position:sticky;top:8px;width:100%;background:#8a2432;color:#fff}
+button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+#clear{position:sticky;top:8px;z-index:1;width:100%;background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.look{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:8px 0 12px}
+#preview{display:block;width:100%;max-width:640px;aspect-ratio:16/9;border:0;border-radius:8px;background:linear-gradient(135deg,#777,#333);color-scheme:normal}
 </style>
+<header><h1>Global Evangelical Church</h1>Bible and song screen</header>
 <button id="clear">Clear screen (Esc)</button>
 <p>Next and previous slide: arrow keys, Page Up/Down or a presentation clicker.</p>
 <p>OBS browser source URL (click to select)<input id="obs" readonly></p>
+<section>
+<h2>Look on stream</h2>
+<div class="look">
+<label>Background <select id="sBar"><option value="11,42,111">Deep blue</option><option value="31,111,194">Light blue</option><option value="255,255,255">White</option><option value="0,0,0">Black</option></select></label>
+<label>Opacity <input type="range" id="sOpacity" min="0" max="100" step="5" value="85"> <output id="sValue"></output></label>
+<label>Text size <select id="sSize"><option value="0.85">Small</option><option value="1" selected>Normal</option><option value="1.2">Large</option></select></label>
+<label><input type="checkbox" id="sLine" checked> Red line</label>
+</div>
+<iframe id="preview" title="Stream preview"></iframe>
+</section>
 <main><section>
 <h2>Bible</h2>
 <input id="passage" placeholder="jn 3 16,18 then Enter" autocomplete="off">
 <div id="suggest"></div>
-<select id="version"><option value="kjv">King James</option><option value="web">World English</option></select>
+<select id="version"><option value="kjv">King James</option><option value="web">World English</option><option value="ewe">Ewe</option><option value="twi">Asante Twi</option></select>
+<p><small>Ewe (© 1988, 2006, 2020) and Asante Twi (© 1996, 2020) text from Biblica, Inc. open translations, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, free at open.bible.</small></p>
 <h2>Songs</h2>
 <input id="search" placeholder="Search title or words">
 <div id="list"></div>
@@ -35,10 +57,18 @@ if(!room)room=[...crypto.getRandomValues(new Uint8Array(12))].map(n=>n.toString(
 localStorage.setItem('room',room);
 obs.value=new URL('display?room='+room,location.href).href;
 obs.onclick=()=>obs.select();
+preview.src=obs.value;
+let last=null;
+const look=()=>({bar:sBar.value,opacity:sOpacity.value/100,size:+sSize.value,line:sLine.checked});
+try{const v=JSON.parse(localStorage.getItem('look'));if(v){sBar.value=v.bar;sOpacity.value=v.opacity*100;sSize.value=v.size;sLine.checked=v.line}}catch{}
+sValue.textContent=sOpacity.value+'%';
+sOpacity.oninput=()=>sValue.textContent=sOpacity.value+'%';
+[sBar,sOpacity,sSize,sLine].forEach(x=>x.onchange=()=>{localStorage.setItem('look',JSON.stringify(look()));if(last)post('/live',last)});
 let queue=Promise.resolve();
 function post(u,d){
  if(u==='/songs')return localStorage.setItem('songs',JSON.stringify(d));
- const body=JSON.stringify({text:d.text||'',ref:d.ref||''});
+ last={text:d.text||'',ref:d.ref||''};
+ const body=JSON.stringify({...last,style:look()});
  queue=queue.then(()=>fetch('/room?room='+room,{method:'POST',body}))
   .then(r=>{if(!r.ok)throw 0}).catch(()=>alert('Could not send. Check the internet.'))}
 function mark(b){document.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));b&&b.classList.add('on')}
@@ -61,10 +91,11 @@ save.onclick=()=>{const t=title.value.trim();if(!t)return;
  songs.push({title:t,words:words.value});editing=title.value=t;post('/songs',songs);list()};
 del.onclick=()=>{const t=editing;if(t&&confirm('Delete "'+t+'"?')){songs=songs.filter(s=>s.title!==t);reset();post('/songs',songs);list()}};
 const loadPassage=async e=>{if(e.key!=='Enter')return;passage.blur();
- try{const r=await fetch('https://bible-api.com/'+encodeURIComponent(passage.value)+'?translation='+version.value);
-  if(!r.ok)throw 0;const d=await r.json(),v=version.value.toUpperCase();
+ try{const d=['ewe','twi'].includes(version.value)?await localPassage(passage.value,version.value):await onlinePassage(passage.value,version.value),v=version.value.toUpperCase();
   show(d.reference,d.verses.map(x=>({bible:true,text:x.text.replace(/\s+/g,' ').trim(),ref:`${x.book_name} ${x.chapter}:${x.verse} (${v})`})))}
  catch{alert('Passage not found, or no internet.')}};
+async function onlinePassage(q,t){const r=await fetch('https://bible-api.com/'+encodeURIComponent(q)+'?translation='+t);
+ if(!r.ok)throw 0;return r.json()}
 onkeydown=e=>{if(e.key==='Escape'){mark();post('/live',{text:''});return}
  if(e.target.matches('input,textarea,select'))return;
  const step={ArrowRight:1,ArrowDown:1,PageDown:1,ArrowLeft:-1,ArrowUp:-1,PageUp:-1}[e.key];
