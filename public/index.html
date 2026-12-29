@@ -56,6 +56,16 @@ small{display:block;font-size:.75rem;line-height:1.4}
 #slides button{border-color:var(--line)}
 #slides button.on{background:var(--blue);border-color:var(--blue)}
 #slides:not(:has(button)){border:2px dashed var(--line);border-radius:12px;padding:56px 16px;text-align:center;color:var(--mute)}
+#finder{width:min(900px,94vw);height:min(640px,88vh);padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink)}
+#finder[open]{display:flex;flex-direction:column;gap:10px}
+#finder::backdrop{background:#0009}
+#fform{display:flex;gap:8px}#fform input{margin:0;flex:1;min-width:0}
+.panes{flex:1;min-height:0;display:grid;grid-template-columns:2fr 3fr;gap:12px}
+#fresults,#fview{overflow:auto;min-height:0}
+#fresults button{display:block;width:100%;text-align:left;margin-bottom:6px}
+#fview{white-space:pre-line;background:var(--soft);border-radius:10px;padding:14px}
+#fadd{background:var(--blue);border-color:var(--blue);color:#fff}#fadd:disabled{opacity:.4}
+@media(max-width:600px){.panes{grid-template-columns:1fr;grid-template-rows:2fr 3fr}}
 </style>
 <header><h1><i></i>Church Screen</h1><button id="clear">Clear screen (Esc)</button></header>
 <main><aside>
@@ -66,6 +76,7 @@ small{display:block;font-size:.75rem;line-height:1.4}
 <p><small>Ewe (© 1988, 2006, 2020) and Asante Twi (© 1996, 2020) text from Biblica, Inc. open translations, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, free at open.bible.</small></p>
 </section>
 <section><h2>Songs</h2>
+<button id="fopen" style="width:100%;margin-bottom:8px">Search lyrics online</button>
 <input id="search" placeholder="Search title or words">
 <div id="list"></div>
 <details><summary>Add or edit a song</summary>
@@ -87,6 +98,12 @@ small{display:block;font-size:.75rem;line-height:1.4}
 <label><input type="checkbox" id="sLine" checked> Red line</label>
 <details><summary>OBS browser source link</summary><input id="obs" readonly></details>
 </section></aside></main>
+<dialog id="finder">
+<form id="fform"><input id="fq" placeholder="Song title, artist or a line"><button>Search</button><button type="button" id="fclose">Close</button></form>
+<small id="fstatus">Results come from lrclib.net.</small>
+<div class="panes"><div id="fresults"></div><div id="fview"></div></div>
+<button id="fadd" disabled>Add to my songs</button>
+</dialog>
 <script>
 let songs=[],editing=null;
 let room=new URLSearchParams(location.search).get('room')||localStorage.getItem('room');
@@ -154,3 +171,4 @@ restore.onchange=async()=>{try{const d=JSON.parse(await restore.files[0].text())
 </script>
 <script src="bible.js"></script>
 <script>passage.addEventListener('keydown',loadPassage);</script>
+<script src="lyrics.js"></script>
