@@ -48,6 +48,7 @@ dialog{padding:16px;border-radius:12px;background:var(--card);color:var(--ink);b
 .panes{flex:1;min-height:0;display:grid;grid-template-columns:2fr 3fr;gap:12px}#fresults,#fview{overflow:auto;min-height:0}
 #fview{white-space:pre-line;border:1px solid var(--line);border-radius:8px;padding:12px}
 @media(max-width:900px){main{display:block;height:auto}.panes{grid-template-columns:1fr}}
+button.held{border-color:var(--red);background:#f43f5e26}
 </style>
 </head><body>
 <header><h1>Church Screen</h1><button id="copy">Copy OBS link</button><input id="obs" readonly hidden><button id="clear">Clear (Esc)</button></header>
@@ -62,15 +63,19 @@ dialog{padding:16px;border-radius:12px;background:var(--card);color:var(--ink);b
 <select id="version"><option value="kjv">King James</option><option value="web">World English</option><option value="ewe">Ewe</option><option value="twi">Asante Twi</option></select><p><small>Ewe (© 1988, 2006, 2020) and Asante Twi (© 1996, 2020) text from Biblica, Inc. open translations, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, free at open.bible.</small></p></div>
 <div id="count" hidden><label>Message<input id="cdLabel" value="Service starts in"></label><label>Minutes<input id="cdMin" type="number" min="1" max="180" value="5"></label><button id="cdShow">Preview countdown</button></div>
 <div id="notes" hidden><textarea id="nText" rows="3" maxlength="400" placeholder="Type a notice"></textarea>
-<label><input type="checkbox" id="nScroll"> Scroll across the bottom</label><button id="nAdd">Add notice</button> <button id="nDel">Delete selected</button></div>
+<label><input type="checkbox" id="nScroll"> Scroll across the bottom</label><button id="nAdd">Add notice</button> <button id="nDel">Delete selected</button>
+<details open><summary>Name caption</summary><input id="capName" placeholder="Name, e.g. the preacher"><input id="capRole" placeholder="Title or sermon topic"><button id="capAdd">Add caption</button></details></div>
 </div>
 <div><h2 id="head">Slides</h2><small>Click to preview. Double-click to go live. Arrow keys and clickers move the live slide.</small><br><div id="slides">Pick a song, passage or notice.</div></div>
 <div id="out"><h2>Preview</h2><iframe id="next" title="Preview"></iframe><button id="goLive">Go live (Enter)</button>
+<div style="display:flex;gap:8px;margin:-12px 0 20px"><button id="prevBtn" style="flex:1">‹ Previous</button><button id="nextBtn" style="flex:1">Next ›</button></div>
+<div style="display:flex;gap:8px;margin:-12px 0 20px"><button id="blankBtn" style="flex:1">Blank (B)</button><button id="logoBtn" style="flex:1">Logo</button></div>
 <h2>Live</h2><iframe id="preview" title="Live"></iframe>
 <h2>Look</h2><label>Background<select id="sBar"><option value="11,42,111">Deep blue</option><option value="31,111,194">Light blue</option><option value="255,255,255">White</option><option value="0,0,0">Black</option></select></label>
 <label>Opacity <output id="sValue"></output><input type="range" id="sOpacity" min="0" max="100" step="5" value="85" style="width:100%"></label>
 <label>Text size<select id="sSize"><option value="0.85">Small</option><option value="1" selected>Normal</option><option value="1.2">Large</option></select></label>
-<label><input type="checkbox" id="sLine" checked> Red line</label></div></main>
+<label><input type="checkbox" id="sLine" checked> Red line</label>
+<label>Church logo<input type="file" id="logoFile" accept="image/*"></label></div></main>
 <dialog id="finder">
 <form id="fform"><input id="fq" placeholder="Song title, artist or a line"><button>Search</button><button type="button" id="fclose">Close</button></form>
 <small id="fstatus">Results come from lrclib.net.</small>
@@ -92,6 +97,15 @@ function select(b,d){picked=d;document.querySelectorAll('.sel').forEach(x=>x.cla
 function send(b,d){mark(b);b&&b.scrollIntoView({block:'nearest'});post('/live',live(d))}
 goLive.onclick=()=>{if(picked)send(document.querySelector('.sel'),picked)};
 document.querySelectorAll('nav button').forEach(t=>t.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>{x.classList.toggle('on',x===t);document.getElementById(x.dataset.tab).hidden=x!==t});if(t.dataset.tab==='notes')notices()});
+const move=key=>onkeydown({key,target:document.body,preventDefault(){}});
+prevBtn.onclick=()=>move('ArrowLeft');nextBtn.onclick=()=>move('ArrowRight');
+blankBtn.onclick=()=>hold('blank');logoBtn.onclick=()=>hold('logo');
+logoFile.onchange=async()=>{try{const img=await createImageBitmap(logoFile.files[0]);let size=360,url;
+  do{const k=Math.min(1,size/Math.max(img.width,img.height)),c=document.createElement('canvas');
+   c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+   url=c.toDataURL('image/png');size-=60}while(url.length>90000&&size>=60);
+  localStorage.setItem('logo',url)}catch{alert('Could not read that picture. Try a PNG or JPG.')}};
+capAdd.onclick=()=>{const t=capName.value.trim();if(!t)return;notes.push({text:t,ref:capRole.value.trim(),caption:true});capName.value=capRole.value='';keepNotes()};
 cdShow.onclick=()=>{const m=+cdMin.value;if(m>0)select(null,{text:cdLabel.value.trim()||'Starting in',ref:'',minutes:Math.min(m,180)})};
 let notes=[];try{notes=JSON.parse(localStorage.getItem('notices'))||[]}catch{}
 function notices(){show('Notices',notes)}
@@ -108,13 +122,21 @@ sOpacity.oninput=()=>sValue.textContent=sOpacity.value+'%';
 let queue=Promise.resolve();
 function post(u,d){
  if(u==='/songs')return localStorage.setItem('songs',JSON.stringify(d));
- last={text:d.text||'',ref:d.ref||'',until:d.until,ticker:d.ticker};
+ if(d!==last)setMode(null);
+ last={text:d.text||'',ref:d.ref||'',until:d.until,ticker:d.ticker,caption:d.caption,logo:d.logo};
  const body=JSON.stringify({...last,style:look()});
  queue=queue.then(()=>fetch('/room?room='+room,{method:'POST',body}))
   .then(r=>{if(!r.ok)throw 0}).catch(()=>alert('Could not send. Check the internet.'))}
-function mark(b){document.querySelectorAll('.was').forEach(x=>x.classList.remove('was'));document.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));b&&b.classList.add('on')}
+let held=null,mode=null;
+function setMode(m){mode=m;blankBtn.classList.toggle('held',m==='blank');logoBtn.classList.toggle('held',m==='logo')}
+// Blank and Logo cover what is live; pressing the same button again brings it back.
+function hold(m){const logo=localStorage.getItem('logo');
+ if(mode===m){post('/live',held||{text:''});return}
+ if(m==='logo'&&!logo){alert('Choose your church logo first, under Look.');return}
+ if(!mode)held=last;post('/live',m==='logo'?{text:'',logo}:{text:''});setMode(m)}
+function mark(b){document.querySelectorAll('.was').forEach(x=>x.classList.remove('was'));document.querySelectorAll('#slides .on').forEach(x=>x.classList.remove('on'));b&&b.classList.add('on')}
 function show(name,items){shown=null;request++;head.textContent=name;slides.textContent='';
- items.forEach(s=>{const b=document.createElement('button');b.textContent=(s.ref&&s.bible?s.ref+'  ':'')+s.text;
+ items.forEach(s=>{const b=document.createElement('button');b.textContent=(s.ref&&s.bible?s.ref+'  ':'')+s.text+(s.caption&&s.ref?'\n'+s.ref:'');
   b.slide=s;b.onclick=()=>select(b,s);b.ondblclick=()=>send(b,s);slides.append(b)})}
 function list(){const q=search.value.toLowerCase();window.list_.textContent='';
  songs.filter(s=>(s.title+s.words).toLowerCase().includes(q)).forEach(s=>{
@@ -147,6 +169,7 @@ async function onlinePassage(q,t){const r=await fetch('https://bible-api.com/'+e
 onkeydown=e=>{if(e.key==='Escape'){mark();post('/live',{text:''});return}
  if(e.target.matches('input,textarea,select')||document.querySelector('dialog[open]'))return;
  if(e.key==='Enter'){if(picked&&(e.target===document.body||slides.contains(e.target))){e.preventDefault();goLive.click()}return}
+ if(e.key==='b'||e.key==='B'||e.key==='.'){if(!e.repeat&&!e.ctrlKey&&!e.metaKey)hold('blank');return}
  const step={ArrowRight:1,ArrowDown:1,PageDown:1,ArrowLeft:-1,ArrowUp:-1,PageUp:-1}[e.key];
  const all=[...slides.querySelectorAll('button')];if(!step||!all.length)return;
  e.preventDefault();let i=all.findIndex(b=>b.matches('.on,.was'));

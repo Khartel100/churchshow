@@ -3,7 +3,7 @@ import { DurableObject } from "cloudflare:workers";
 export class Room extends DurableObject {
   async fetch(request) {
     if (request.method === "POST") {
-      const msg = (await request.text()).slice(0, 5000);
+      const msg = (await request.text()).slice(0, 100000);
       await this.ctx.storage.put("live", msg);
       for (const ws of this.ctx.getWebSockets()) {
         try { ws.send(msg); } catch {}

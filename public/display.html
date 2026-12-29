@@ -9,8 +9,11 @@ html,body{margin:0;background:transparent;height:100%;overflow:hidden}
 #box.ticker{left:0;right:0;bottom:0;border-radius:0;overflow:hidden;white-space:nowrap}
 #box.ticker #text{display:inline-block;white-space:nowrap;padding-left:100vw;animation:run linear infinite}
 @keyframes run{to{transform:translateX(-100%)}}
+#box.caption{right:auto;max-width:60vw;text-align:left}
+#logo{position:absolute;right:4vw;bottom:6vh;max-width:14vw;max-height:22vh;opacity:0;transition:opacity .25s}
 </style>
 <div id="box"><div id="text"></div><div id="ref"></div></div>
+<img id="logo" alt="">
 <script>
 // Shrink long slides so they stay within the lower 40% of the picture.
 let scale=1;
@@ -23,6 +26,8 @@ function style(s){if(!s)return;scale=s.size;
  box.classList.toggle('light',s.bar==='255,255,255'&&s.opacity>=.5)}
 let clock;
 function draw(d){clearInterval(clock);
+ const pic=document.getElementById('logo'),has=String(d.logo||'').startsWith('data:image/');
+ if(has)pic.src=d.logo;pic.style.opacity=has?1:0;box.classList.toggle('caption',!!d.caption);
  if(d.text){style(d.style);box.classList.toggle('ticker',!!d.ticker);
   text.style.animationDuration=(10+d.text.length/7)+'s';
   text.textContent=d.ticker?d.text.replace(/\s+/g,' '):d.text;ref.textContent=d.ref;
