@@ -6,6 +6,9 @@ html,body{margin:0;background:transparent;height:100%;overflow:hidden}
  background:rgba(11,42,111,.85);border-top:.45vw solid #c8102e;border-radius:.6vw;opacity:0;transition:opacity .25s}
 #text{white-space:pre-line}#ref{font-size:.6em;margin-top:.4em;color:#ffd978}#ref:empty{display:none}
 #box.light{color:#0b2a6f;text-shadow:none}#box.light #ref{color:#c8102e}
+#box.ticker{left:0;right:0;bottom:0;border-radius:0;overflow:hidden;white-space:nowrap}
+#box.ticker #text{display:inline-block;white-space:nowrap;padding-left:100vw;animation:run linear infinite}
+@keyframes run{to{transform:translateX(-100%)}}
 </style>
 <div id="box"><div id="text"></div><div id="ref"></div></div>
 <script>
@@ -18,12 +21,21 @@ function style(s){if(!s)return;scale=s.size;
  box.style.background='rgba('+s.bar+','+s.opacity+')';
  box.style.borderTopColor=s.line?'#c8102e':'transparent';
  box.classList.toggle('light',s.bar==='255,255,255'&&s.opacity>=.5)}
-function draw(d){if(d.text){style(d.style);text.textContent=d.text;ref.textContent=d.ref;fit()}
+let clock;
+function draw(d){clearInterval(clock);
+ if(d.text){style(d.style);box.classList.toggle('ticker',!!d.ticker);
+  text.style.animationDuration=(10+d.text.length/7)+'s';
+  text.textContent=d.ticker?d.text.replace(/\s+/g,' '):d.text;ref.textContent=d.ref;
+  if(d.until){const tick=()=>{const n=Math.max(0,Math.ceil((d.until-Date.now())/1000));
+    ref.textContent=Math.floor(n/60)+':'+String(n%60).padStart(2,'0')};tick();clock=setInterval(tick,250)}
+  if(d.ticker)box.style.fontSize=2.6*scale+'vw';else fit()}
  box.style.opacity=d.text?1:0}
 const room=new URLSearchParams(location.search).get('room');
 function connect(){
  const ws=new WebSocket(location.origin.replace(/^http/,'ws')+'/room?room='+encodeURIComponent(room));
  ws.onmessage=e=>draw(JSON.parse(e.data));
  ws.onclose=()=>setTimeout(connect,2000)}
-if(room)connect();
+if(new URLSearchParams(location.search).has('preview'))
+ onmessage=e=>{if(e.origin===location.origin)draw(e.data)};
+else if(room)connect();
 </script>

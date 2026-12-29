@@ -1,103 +1,58 @@
 <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lyrics and Bible control</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap">
 <style>
-:root{color-scheme:light dark;--blue:#2563eb;--red:#d61f3a;--bg:#f4f6fb;--card:#fff;--soft:#eef2f9;--ink:#0f172a;--mute:#64748b;--line:#e2e8f0}
-@media(prefers-color-scheme:dark){:root{--bg:#090e1a;--card:#111827;--soft:#1b2436;--ink:#f1f5f9;--mute:#94a3b8;--line:#243047}}
+:root{color-scheme:dark;--bg:#0b0f17;--card:#121826;--soft:#1a2233;--line:#263149;--ink:#eef2f8;--mute:#8b97ad;--blue:#3b82f6;--red:#e11d48}
 *{box-sizing:border-box}
-body{margin:0;font:15px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
-header{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 24px;background:#0b1f55;color:#fff;border-bottom:3px solid var(--red)}
-h1{font-size:1.05rem;font-weight:800;margin:0}
-h2{font-size:1rem;font-weight:800;margin:0 0 10px}
-main{display:grid;gap:16px;padding:20px;max-width:1400px;margin:auto;align-items:start}
-@media(min-width:720px){main{grid-template-columns:300px minmax(0,1fr)}aside:last-child{grid-column:1/-1}}
-@media(min-width:1100px){main{grid-template-columns:320px minmax(0,1fr) 360px}aside:last-child{grid-column:auto;position:sticky;top:84px}}
-section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
-input,textarea,select,button{font:inherit;color:var(--ink);background:var(--soft);border:1px solid transparent;border-radius:10px;padding:9px 12px}
-button{cursor:pointer;font-weight:600}
-button:hover{border-color:var(--blue)}
+body{margin:0;font:14px/1.5 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;align-items:center;gap:10px;height:56px;padding:0 16px;background:var(--card);border-bottom:1px solid var(--line)}
+h1{font-size:1rem;margin:0 auto 0 0}h2{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:0 0 8px}
+input,textarea,select,button{font:inherit;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+button{cursor:pointer;touch-action:manipulation}button:hover{border-color:var(--blue)}
 input:not([type=checkbox]):not([type=range]),textarea,select{width:100%;margin-bottom:8px}
-input[type=range],input[type=checkbox]{accent-color:var(--blue)}
-:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-label{display:block;margin-bottom:6px}
-small,.hint,summary{color:var(--mute)}
-summary{cursor:pointer;margin:8px 0}
-#list button,#suggest button{margin:0 6px 6px 0}
-#slides button{display:block;width:100%;text-align:left;white-space:pre-line;font-weight:400;font-size:1.02rem;padding:14px 16px;margin:8px 0}
-#slides button.was{border:2px solid var(--blue)}
-button.on,#slides button.on{background:var(--blue);color:#fff;font-weight:600}
-#clear{background:var(--red);color:#fff}
-#preview{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:10px;margin-bottom:12px;background:linear-gradient(135deg,#64748b,#1e293b);color-scheme:normal}
-
-/* polish */
-:root{--shadow:0 1px 2px #0f172a0f,0 8px 24px #0f172a0d}
-header{background:var(--card);color:var(--ink);border-bottom:1px solid var(--line);height:64px}
-h1{display:flex;align-items:center;gap:10px;font-size:1.1rem;letter-spacing:-.01em}
-h1 i{width:28px;height:18px;border-radius:5px;background:linear-gradient(var(--blue) 0 0) bottom/100% 7px no-repeat,var(--soft);border:1px solid var(--line)}
-h2{font-size:1.05rem;letter-spacing:-.01em;margin-bottom:14px}
-section{box-shadow:var(--shadow);padding:20px}
-input,textarea,select{border-color:var(--line);min-height:44px}
-input:focus,textarea:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2563eb33;outline:0}
-button{min-height:40px;background:var(--card);border-color:var(--line);transition:background .15s,border-color .15s}
-button:hover{background:var(--soft)}
-#save{background:var(--blue);border-color:var(--blue);color:#fff}
-#del{color:var(--red)}
-#clear{background:var(--red);border-color:var(--red);color:#fff;padding:8px 18px}
-#clear:hover{background:#b5172f}
-#list button{display:block;width:100%;text-align:left;margin:0 0 6px}
-details{border-top:1px solid var(--line);margin-top:12px;padding-top:4px}
-details button{margin-bottom:8px}
-summary{font-weight:600;padding:4px 0}
-label{color:var(--mute);font-size:.88rem;font-weight:600;margin-bottom:10px}
-label select,label input{margin-top:4px;color:var(--ink)}
-input[type=range],input[type=checkbox]{min-height:0;box-shadow:none}
-::file-selector-button{font:inherit;background:var(--soft);color:var(--ink);border:0;border-radius:8px;padding:6px 10px;margin-right:8px;cursor:pointer}
-small{display:block;font-size:.75rem;line-height:1.4}
-.hint{margin:-8px 0 14px;font-size:.88rem}
-#slides button{border-color:var(--line)}
-#slides button.on{background:var(--blue);border-color:var(--blue)}
-#slides:not(:has(button)){border:2px dashed var(--line);border-radius:12px;padding:56px 16px;text-align:center;color:var(--mute)}
-#finder{width:min(900px,94vw);height:min(640px,88vh);padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink)}
-#finder[open]{display:flex;flex-direction:column;gap:10px}
-#finder::backdrop{background:#0009}
+:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+label{display:block;color:var(--mute);margin-bottom:6px}small,.hint{display:block;color:var(--mute);font-size:.75rem}
+main{display:grid;grid-template-columns:300px minmax(0,1fr) 340px;height:calc(100vh - 56px)}
+main>*{overflow:auto;padding:14px;min-height:0}
+#side{background:var(--card);border-right:1px solid var(--line)}#out{background:var(--card);border-left:1px solid var(--line)}
+nav{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;margin-bottom:14px}
+nav button.on{background:var(--blue);border-color:var(--blue)}
+#list button,#suggest button,#nList button{display:block;width:100%;text-align:left;margin-bottom:4px}
+#slides{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;align-content:start}
+#slides button{min-height:120px;white-space:pre-line;text-align:center;padding:12px;user-select:none}
+#slides button.sel{border:2px solid var(--blue)}
+#slides button.was{border:2px dashed var(--blue)}
+#slides button.on{border:2px solid var(--red);background:#3a1220}
+iframe{display:block;width:100%;aspect-ratio:16/9;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;background:linear-gradient(135deg,#475569,#111827);color-scheme:normal}
+#preview{border:2px solid var(--red)}
+#goLive,#clear{background:var(--red);border-color:var(--red);font-weight:700}#goLive{width:100%;margin-bottom:16px}
+#finder{width:min(900px,94vw);height:min(640px,88vh);padding:16px;border-radius:16px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+#finder[open]{display:flex;flex-direction:column;gap:10px}dialog::backdrop{background:#000a}
 #fform{display:flex;gap:8px}#fform input{margin:0;flex:1;min-width:0}
-.panes{flex:1;min-height:0;display:grid;grid-template-columns:2fr 3fr;gap:12px}
-#fresults,#fview{overflow:auto;min-height:0}
-#fresults button{display:block;width:100%;text-align:left;margin-bottom:6px}
-#fview{white-space:pre-line;background:var(--soft);border-radius:10px;padding:14px}
-#fadd{background:var(--blue);border-color:var(--blue);color:#fff}#fadd:disabled{opacity:.4}
-@media(max-width:600px){.panes{grid-template-columns:1fr;grid-template-rows:2fr 3fr}}
+.panes{flex:1;min-height:0;display:grid;grid-template-columns:2fr 3fr;gap:12px}#fresults,#fview{overflow:auto;min-height:0}
+#fresults button{display:block;width:100%;text-align:left;margin-bottom:6px}#fview{white-space:pre-line;background:var(--soft);border-radius:8px;padding:12px}
+@media(max-width:900px){main{display:block;height:auto}.panes{grid-template-columns:1fr}}
 </style>
-<header><h1><i></i>Church Screen</h1><button id="clear">Clear screen (Esc)</button></header>
-<main><aside>
-<section><h2>Bible</h2>
-<input id="passage" placeholder="jn 3 16,18 then Enter" autocomplete="off">
-<div id="suggest"></div>
-<select id="version"><option value="kjv">King James</option><option value="web">World English</option><option value="ewe">Ewe</option><option value="twi">Asante Twi</option></select>
-<p><small>Ewe (© 1988, 2006, 2020) and Asante Twi (© 1996, 2020) text from Biblica, Inc. open translations, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, free at open.bible.</small></p>
-</section>
-<section><h2>Songs</h2>
-<button id="fopen" style="width:100%;margin-bottom:8px">Search lyrics online</button>
-<input id="search" placeholder="Search title or words">
-<div id="list"></div>
-<details><summary>Add or edit a song</summary>
-<button id="new">New song</button>
-<input id="title" placeholder="Title">
-<textarea id="words" rows="8" placeholder="Leave a blank line between slides"></textarea>
-<button id="save">Save song</button> <button id="del">Delete song</button></details>
-<details><summary>Back up or load songs</summary>
-<button id="backup">Download songs</button>
-<label>Load songs <input type="file" id="restore" accept=".json"></label></details>
-</section></aside>
-<section><h2 id="head">Slides</h2><p class="hint">Move with the arrow keys, Page Up/Down or a clicker.</p><div id="slides">Pick a song or a passage.</div></section>
-<aside>
-<section><h2>On stream</h2>
-<iframe id="preview" title="Stream preview"></iframe>
-<label>Background<select id="sBar"><option value="11,42,111">Deep blue</option><option value="31,111,194">Light blue</option><option value="255,255,255">White</option><option value="0,0,0">Black</option></select></label>
+</head><body>
+<header><h1>Church Screen</h1><button id="copy">Copy OBS link</button><input id="obs" readonly hidden><button id="clear">Clear (Esc)</button></header>
+<main><div id="side">
+<nav><button data-tab="songs" class="on">Songs</button><button data-tab="bible">Scripture</button><button data-tab="count">Countdown</button><button data-tab="notes">Notices</button></nav>
+<div id="songs"><button id="fopen">Search lyrics online</button>
+<input id="search" placeholder="Search your songs"><div id="list"></div>
+<details><summary>Add or edit a song</summary><button id="new">New song</button><input id="title" placeholder="Title">
+<textarea id="words" rows="8" placeholder="Leave a blank line between slides"></textarea><button id="save">Save song</button> <button id="del">Delete</button></details>
+<details><summary>Back up or load</summary><button id="backup">Download songs</button><input type="file" id="restore" accept=".json"></details></div>
+<div id="bible" hidden><input id="passage" placeholder="jn 3 16,18 then Enter" autocomplete="off"><div id="suggest"></div>
+<select id="version"><option value="kjv">King James</option><option value="web">World English</option><option value="ewe">Ewe</option><option value="twi">Asante Twi</option></select><p><small>Ewe (© 1988, 2006, 2020) and Asante Twi (© 1996, 2020) text from Biblica, Inc. open translations, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, free at open.bible.</small></p></div>
+<div id="count" hidden><label>Message<input id="cdLabel" value="Service starts in"></label><label>Minutes<input id="cdMin" type="number" min="1" max="180" value="5"></label><button id="cdShow">Preview countdown</button></div>
+<div id="notes" hidden><textarea id="nText" rows="3" maxlength="400" placeholder="Type a notice"></textarea>
+<label><input type="checkbox" id="nScroll"> Scroll across the bottom</label><button id="nAdd">Add notice</button> <button id="nDel">Delete selected</button></div>
+</div>
+<div><h2 id="head">Slides</h2><small>Click to preview. Double-click to go live. Arrow keys and clickers move the live slide.</small><br><div id="slides">Pick a song, passage or notice.</div></div>
+<div id="out"><h2>Preview</h2><iframe id="next" title="Preview"></iframe><button id="goLive">Go live (Enter)</button>
+<h2>Live</h2><iframe id="preview" title="Live"></iframe>
+<h2>Look</h2><label>Background<select id="sBar"><option value="11,42,111">Deep blue</option><option value="31,111,194">Light blue</option><option value="255,255,255">White</option><option value="0,0,0">Black</option></select></label>
 <label>Opacity <output id="sValue"></output><input type="range" id="sOpacity" min="0" max="100" step="5" value="85" style="width:100%"></label>
 <label>Text size<select id="sSize"><option value="0.85">Small</option><option value="1" selected>Normal</option><option value="1.2">Large</option></select></label>
-<label><input type="checkbox" id="sLine" checked> Red line</label>
-<details><summary>OBS browser source link</summary><input id="obs" readonly></details>
-</section></aside></main>
+<label><input type="checkbox" id="sLine" checked> Red line</label></div></main>
 <dialog id="finder">
 <form id="fform"><input id="fq" placeholder="Song title, artist or a line"><button>Search</button><button type="button" id="fclose">Close</button></form>
 <small id="fstatus">Results come from lrclib.net.</small>
@@ -110,25 +65,39 @@ let room=new URLSearchParams(location.search).get('room')||localStorage.getItem(
 if(!room)room=[...crypto.getRandomValues(new Uint8Array(12))].map(n=>n.toString(16).padStart(2,'0')).join('');
 localStorage.setItem('room',room);
 obs.value=new URL('display?room='+room,location.href).href;
-obs.onclick=()=>obs.select();
+copy.onclick=()=>navigator.clipboard.writeText(obs.value).then(()=>copy.textContent='Copied');
+next.src='display?preview=1';
+let picked=null;
+const live=d=>d.minutes?{...d,until:Date.now()+d.minutes*60000}:d;
+const showNext=()=>picked&&next.contentWindow.postMessage({...live(picked),style:look()},location.origin);
+function select(b,d){picked=d;document.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));b&&b.classList.add('sel');showNext()}
+function send(b,d){mark(b);b&&b.scrollIntoView({block:'nearest'});post('/live',live(d))}
+goLive.onclick=()=>{if(picked)send(document.querySelector('.sel'),picked)};
+document.querySelectorAll('nav button').forEach(t=>t.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>{x.classList.toggle('on',x===t);document.getElementById(x.dataset.tab).hidden=x!==t});if(t.dataset.tab==='notes')notices()});
+cdShow.onclick=()=>{const m=+cdMin.value;if(m>0)select(null,{text:cdLabel.value.trim()||'Starting in',ref:'',minutes:Math.min(m,180)})};
+let notes=[];try{notes=JSON.parse(localStorage.getItem('notices'))||[]}catch{}
+function notices(){show('Notices',notes)}
+const keepNotes=()=>{localStorage.setItem('notices',JSON.stringify(notes));notices()};
+nAdd.onclick=()=>{const t=nText.value.trim();if(!t)return;notes.push({text:t,ref:'',ticker:nScroll.checked});nText.value='';keepNotes()};
+nDel.onclick=()=>{if(notes.includes(picked)){notes=notes.filter(n=>n!==picked);picked=null;keepNotes()}};
 preview.src=obs.value;
 let last=null;
 const look=()=>({bar:sBar.value,opacity:sOpacity.value/100,size:+sSize.value,line:sLine.checked});
 try{const v=JSON.parse(localStorage.getItem('look'));if(v){sBar.value=v.bar;sOpacity.value=v.opacity*100;sSize.value=v.size;sLine.checked=v.line}}catch{}
 sValue.textContent=sOpacity.value+'%';
 sOpacity.oninput=()=>sValue.textContent=sOpacity.value+'%';
-[sBar,sOpacity,sSize,sLine].forEach(x=>x.onchange=()=>{localStorage.setItem('look',JSON.stringify(look()));if(last)post('/live',last)});
+[sBar,sOpacity,sSize,sLine].forEach(x=>x.onchange=()=>{localStorage.setItem('look',JSON.stringify(look()));showNext();if(last)post('/live',last)});
 let queue=Promise.resolve();
 function post(u,d){
  if(u==='/songs')return localStorage.setItem('songs',JSON.stringify(d));
- last={text:d.text||'',ref:d.ref||''};
+ last={text:d.text||'',ref:d.ref||'',until:d.until,ticker:d.ticker};
  const body=JSON.stringify({...last,style:look()});
  queue=queue.then(()=>fetch('/room?room='+room,{method:'POST',body}))
   .then(r=>{if(!r.ok)throw 0}).catch(()=>alert('Could not send. Check the internet.'))}
 function mark(b){document.querySelectorAll('.was').forEach(x=>x.classList.remove('was'));document.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));b&&b.classList.add('on')}
 function show(name,items){shown=null;request++;head.textContent=name;slides.textContent='';
  items.forEach(s=>{const b=document.createElement('button');b.textContent=(s.ref&&s.bible?s.ref+'  ':'')+s.text;
-  b.onclick=()=>{mark(b);b.scrollIntoView({block:'nearest'});post('/live',{text:s.text,ref:s.ref})};slides.append(b)})}
+  b.slide=s;b.onclick=()=>select(b,s);b.ondblclick=()=>send(b,s);slides.append(b)})}
 function list(){const q=search.value.toLowerCase();window.list_.textContent='';
  songs.filter(s=>(s.title+s.words).toLowerCase().includes(q)).forEach(s=>{
   const b=document.createElement('button');b.textContent=s.title;
@@ -158,11 +127,13 @@ async function load(q,keep){const n=++request;
 async function onlinePassage(q,t){const r=await fetch('https://bible-api.com/'+encodeURIComponent(q)+'?translation='+t);
  if(!r.ok)throw 0;return r.json()}
 onkeydown=e=>{if(e.key==='Escape'){mark();post('/live',{text:''});return}
- if(e.target.matches('input,textarea,select'))return;
+ if(e.target.matches('input,textarea,select')||document.querySelector('dialog[open]'))return;
+ if(e.key==='Enter'){if(picked&&(e.target===document.body||slides.contains(e.target))){e.preventDefault();goLive.click()}return}
  const step={ArrowRight:1,ArrowDown:1,PageDown:1,ArrowLeft:-1,ArrowUp:-1,PageUp:-1}[e.key];
  const all=[...slides.querySelectorAll('button')];if(!step||!all.length)return;
- e.preventDefault();const i=all.findIndex(b=>b.matches('.on,.was'));
- all[i<0?0:Math.max(0,Math.min(all.length-1,i+step))].click()};
+ e.preventDefault();let i=all.findIndex(b=>b.matches('.on,.was'));
+ i=i<0?Math.max(0,all.findIndex(b=>b.matches('.sel'))):Math.max(0,Math.min(all.length-1,i+step));
+ select(all[i],all[i].slide);send(all[i],all[i].slide)};
 document.getElementById('clear').onclick=()=>{mark();post('/live',{text:''})};
 let saved=null;try{saved=JSON.parse(localStorage.getItem('songs'))}catch{}
 if(saved){songs=saved;list()}else fetch('songs.json').then(r=>r.json()).then(d=>{songs=d;list()});
